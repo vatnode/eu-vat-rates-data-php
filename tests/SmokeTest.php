@@ -68,6 +68,22 @@ final class SmokeTest extends TestCase
         $this->assertTrue(EuVatRates::validateFormat('atu12345678'));
     }
 
+    public function testValidateFormatHandlesPatternsWithoutCountryPrefix(): void
+    {
+        $this->assertTrue(EuVatRates::validateFormat('NO123456789MVA'));
+        $this->assertTrue(EuVatRates::validateFormat('no123456789mva'));
+        $this->assertTrue(EuVatRates::validateFormat('TR1234567890'));
+        $this->assertTrue(EuVatRates::validateFormat('UA123456789'));
+        $this->assertTrue(EuVatRates::validateFormat('RS123456789'));
+        $this->assertTrue(EuVatRates::validateFormat('ME12345678'));
+        $this->assertTrue(EuVatRates::validateFormat('IS12345'));
+        $this->assertTrue(EuVatRates::validateFormat('ALJ12345678K'));
+        $this->assertFalse(EuVatRates::validateFormat('NO123456789'));
+        $this->assertFalse(EuVatRates::validateFormat('123456789MVA'));
+        $this->assertFalse(EuVatRates::validateFormat('TR123456789'));
+        $this->assertFalse(EuVatRates::validateFormat('UA12345678'));
+    }
+
     public function testValidateFormatRejectsMalformedInput(): void
     {
         $this->assertFalse(EuVatRates::validateFormat(''));

@@ -104,7 +104,7 @@ final class EuVatRates
      * Return true if $vatId matches the expected format for its country.
      *
      * Input must include the country code prefix (e.g. "ATU12345678").
-     * Returns false when the country has no standardised format or the ID
+     * Returns false for unknown country codes or when the ID
      * does not match.
      *
      * Note: Greece uses the "EL" prefix, not "GR".
@@ -124,7 +124,10 @@ final class EuVatRates
         if ($rate === null || empty($rate['pattern'])) {
             return false;
         }
-        return (bool) preg_match('/' . $rate['pattern'] . '/', strtoupper($vatId));
+        // Most patterns carry the country prefix; the rest (NO, TR, UA, ...) describe
+        // the number without it and are tested against the part after the code.
+        $subject = preg_match('/^\^[A-Z]{2}/', $rate['pattern']) ? $vatId : substr($vatId, 2);
+        return (bool) preg_match('/' . $rate['pattern'] . '/', strtoupper($subject));
     }
 
     /**
